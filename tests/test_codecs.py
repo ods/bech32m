@@ -24,6 +24,7 @@
 """Reference tests for segwit adresses"""
 
 import binascii
+from array import array
 
 import pytest
 
@@ -34,6 +35,12 @@ from bech32m.codecs import ByteString, Encoding, bech32_decode
 def segwit_scriptpubkey(witver: int, witprog: ByteString) -> bytes:
     """Construct a Segwit scriptPubKey for a given witness program."""
     return bytes([witver + 80 if witver else 0, len(witprog), *witprog])
+
+
+@pytest.mark.parametrize("data", [bytes([32]), memoryview(array("b", [-1]))])
+def test_convertbits_range(data: ByteString) -> None:
+    with pytest.raises(bech32m.DecodeError):
+        bech32m.codecs.convertbits(data, frombits=5, tobits=8)
 
 
 VALID_BECH32 = [
