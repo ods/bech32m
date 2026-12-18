@@ -40,6 +40,7 @@ dependencies = [
     "pytest-cov",
     "ruff >=0.17.7",
     "ty >=1.5.0",
+    "zizmor",
 ]
 [tool.hatch.envs.default.scripts]
 test = "pytest {args:--cov tests}"
@@ -48,6 +49,7 @@ check = [
     "ruff check {args:.}",
     "ruff format --check --diff {args:.}",
     "typing",
+    "zizmor --pedantic .",
 ]
 fmt = [
     "ruff check --fix {args:.}",
