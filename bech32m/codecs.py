@@ -23,10 +23,13 @@
 """Reference implementation for Bech32/Bech32m and segwit addresses."""
 
 from enum import Enum
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 # https://docs.python.org/3/library/collections.abc.html#collections.abc.ByteString
-ByteString = bytes | bytearray | memoryview
+if TYPE_CHECKING:
+    ByteString = bytes | bytearray | memoryview[int]
+else:
+    ByteString = bytes | bytearray | memoryview
 
 
 class Encoding(Enum):
