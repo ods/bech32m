@@ -23,9 +23,11 @@
 """Reference implementation for Bech32/Bech32m and segwit addresses."""
 
 
-from collections.abc import ByteString
 from enum import Enum
 from typing import NamedTuple
+
+# https://docs.python.org/3/library/collections.abc.html#collections.abc.ByteString
+ByteString = bytes | bytearray | memoryview
 
 
 class Encoding(Enum):
