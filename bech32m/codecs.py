@@ -22,7 +22,6 @@
 
 """Reference implementation for Bech32/Bech32m and segwit addresses."""
 
-
 from enum import Enum
 from typing import NamedTuple
 
@@ -51,7 +50,7 @@ class HrpDoesNotMatch(DecodeError):
 
 class DecodedAddress(NamedTuple):
     witver: int
-    witprog: bytes
+    witprog: bytearray
 
 
 def bech32_polymod(values: ByteString) -> int:
@@ -71,7 +70,7 @@ def bech32_hrp_expand(hrp: str) -> bytes:
     return bytes([ord(x) >> 5 for x in hrp] + [0] + [ord(x) & 31 for x in hrp])
 
 
-def bech32_verify_checksum(hrp: str, data: bytes) -> Encoding:
+def bech32_verify_checksum(hrp: str, data: ByteString) -> Encoding:
     """Verify a checksum given HRP and converted data characters."""
     const = bech32_polymod(bech32_hrp_expand(hrp) + data)
     if const == 1:
@@ -158,7 +157,7 @@ def decode(hrp: str, addr: str) -> DecodedAddress:
     if witver == 0 and len(witprog) != 20 and len(witprog) != 32:
         # Invalid program length for witness version 0 (per BIP141)
         raise DecodeError()
-    if witver == 0 and spec != Encoding.BECH32 or witver != 0 and spec != Encoding.BECH32M:
+    if (witver == 0 and spec != Encoding.BECH32) or (witver != 0 and spec != Encoding.BECH32M):
         # Invalid checksum algorithm
         raise DecodeError()
     return DecodedAddress(witver, witprog)

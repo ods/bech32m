@@ -28,10 +28,10 @@ import binascii
 import pytest
 
 import bech32m
-from bech32m.codecs import Encoding, bech32_decode
+from bech32m.codecs import ByteString, Encoding, bech32_decode
 
 
-def segwit_scriptpubkey(witver: int, witprog: bytes) -> bytes:
+def segwit_scriptpubkey(witver: int, witprog: ByteString) -> bytes:
     """Construct a Segwit scriptPubKey for a given witness program."""
     return bytes([witver + 80 if witver else 0, len(witprog), *witprog])
 
@@ -58,7 +58,7 @@ VALID_BECH32M = [
 
 INVALID_BECH32 = [
     " 1nwldj5",  # HRP character out of range
-    "\x7F1axkwrx",  # HRP character out of range
+    "\x7f1axkwrx",  # HRP character out of range
     "\x801eym55h",  # HRP character out of range
     # overall max length exceeded
     "an84characterslonghumanreadablepartthatcontainsthenumber1andtheexcludedcharactersbio1569pvx",
@@ -66,7 +66,7 @@ INVALID_BECH32 = [
     "1pzry9x0s0muk",  # Empty HRP
     "x1b4n0q5v",  # Invalid data character
     "li1dgmt3",  # Too short checksum
-    "de1lg7wt\xFF",  # Invalid character in checksum
+    "de1lg7wt\xff",  # Invalid character in checksum
     "A1G7SGD8",  # checksum calculated with uppercase form of HRP
     "10a06t8",  # empty HRP
     "1qzzfhee",  # empty HRP
@@ -74,7 +74,7 @@ INVALID_BECH32 = [
 
 INVALID_BECH32M = [
     " 1xj0phk",  # HRP character out of range
-    "\x7F1g6xzxy",  # HRP character out of range
+    "\x7f1g6xzxy",  # HRP character out of range
     "\x801vctc34",  # HRP character out of range
     # overall max length exceeded
     "an84characterslonghumanreadablepartthatcontainsthetheexcludedcharactersbioandnumber11d6pts4",
