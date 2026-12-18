@@ -35,11 +35,11 @@ source = "vcs"
 [tool.hatch.envs.default]
 python = "3.11"
 dependencies = [
-    "coverage[toml]>=6.5",
-    "pytest",
+    "coverage[toml]",
+    "pytest >=9",  # 9 adds native TOML configuration
     "pytest-cov",
-    "ruff>=0.17.7",
-    "ty>=1.5.0",
+    "ruff >=0.17.7",
+    "ty >=1.5.0",
 ]
 [tool.hatch.envs.default.scripts]
 test = "pytest {args:--cov tests}"
@@ -154,7 +154,7 @@ parametrize-names-type = "csv"
 all = "error"
 
 
-[tool.pytest.ini_options]
+[tool.pytest]
 addopts = ["--strict-config", "--strict-markers"]
 testpaths = ["tests"]
 filterwarnings = [
@@ -167,8 +167,7 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-exclude_lines = [
-    "no cov",
+exclude_also = [
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
 ]
