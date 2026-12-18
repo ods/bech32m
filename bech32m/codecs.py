@@ -22,10 +22,14 @@
 
 """Reference implementation for Bech32/Bech32m and segwit addresses."""
 
-
-from collections.abc import ByteString
 from enum import Enum
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
+
+# https://docs.python.org/3/library/collections.abc.html#collections.abc.ByteString
+if TYPE_CHECKING:
+    ByteString = bytes | bytearray | memoryview[int]
+else:
+    ByteString = bytes | bytearray | memoryview
 
 
 class Encoding(Enum):
@@ -49,7 +53,7 @@ class HrpDoesNotMatch(DecodeError):
 
 class DecodedAddress(NamedTuple):
     witver: int
-    witprog: bytes
+    witprog: bytearray
 
 
 def bech32_polymod(values: ByteString) -> int:
@@ -69,7 +73,7 @@ def bech32_hrp_expand(hrp: str) -> bytes:
     return bytes([ord(x) >> 5 for x in hrp] + [0] + [ord(x) & 31 for x in hrp])
 
 
-def bech32_verify_checksum(hrp: str, data: bytes) -> Encoding:
+def bech32_verify_checksum(hrp: str, data: ByteString) -> Encoding:
     """Verify a checksum given HRP and converted data characters."""
     const = bech32_polymod(bech32_hrp_expand(hrp) + data)
     if const == 1:
@@ -124,7 +128,7 @@ def convertbits(data: ByteString, frombits: int, tobits: int, pad: bool = True) 
     max_acc = (1 << (frombits + tobits - 1)) - 1
     for value in data:
         if value < 0 or (value >> frombits):
-            # XXX Not covered by tests
+            # Normal decoding cannot reach this: Bech32 alphabet values are 0..31.
             raise DecodeError()
         acc = ((acc << frombits) | value) & max_acc
         bits += frombits
@@ -156,7 +160,7 @@ def decode(hrp: str, addr: str) -> DecodedAddress:
     if witver == 0 and len(witprog) != 20 and len(witprog) != 32:
         # Invalid program length for witness version 0 (per BIP141)
         raise DecodeError()
-    if witver == 0 and spec != Encoding.BECH32 or witver != 0 and spec != Encoding.BECH32M:
+    if (witver == 0 and spec != Encoding.BECH32) or (witver != 0 and spec != Encoding.BECH32M):
         # Invalid checksum algorithm
         raise DecodeError()
     return DecodedAddress(witver, witprog)

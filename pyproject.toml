@@ -7,7 +7,7 @@ name = "bech32m"
 dynamic = ["version"]
 description = 'Encoding/decoding Bech32 and Bech32m'
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "MIT"
 keywords = ["bech32", "bech32m", "bitcoin", "blockchain"]
 authors = [
@@ -16,9 +16,11 @@ authors = [
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "License :: OSI Approved :: MIT License",
     "Topic :: Security :: Cryptography",
 ]
@@ -31,88 +33,128 @@ Source = "https://github.com/ods/bech32m"
 source = "vcs"
 
 [tool.hatch.envs.default]
-python = "3.9"
+python = "3.11"
 dependencies = [
-    "black>=23.1.0",
-    "coverage[toml]>=6.5",
-    "mypy>=1.3.0",
-    "pytest",
+    "coverage[toml]",
+    "pytest >=9",  # 9 adds native TOML configuration
     "pytest-cov",
-    "ruff>=0.0.243",
+    "ruff >=0.17.7",
+    "ty >=1.5.0",
 ]
 [tool.hatch.envs.default.scripts]
 test = "pytest {args:--cov tests}"
-typing = "mypy {args:bech32m tests}"
+typing = "ty check {args:bech32m tests}"
 check = [
-    "ruff {args:.}",
-    "black --check --diff {args:.}",
+    "ruff check {args:.}",
+    "ruff format --check --diff {args:.}",
     "typing",
 ]
 fmt = [
-    "black {args:.}",
-    "ruff --fix {args:.}",
+    "ruff check --fix {args:.}",
+    "ruff format {args:.}",
 ]
 
 [[tool.hatch.envs.all.matrix]]
-python = ["3.9", "3.10", "3.11"]
+python = ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
-[tool.black]
-target-version = ["py39"]
-line-length = 100
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 line-length = 100
 
-# For the reference, check https://beta.ruff.rs/docs/rules/
+[tool.ruff.lint]
+# For the reference, check https://docs.astral.sh/ruff/rules/
 select = [
-    "F",  # pyflakes
-    "E", "W",  # pycodestyle
-    "I",  # isort
-    "UP",  # pyupgrade
+    # AIR Airflow
+    "ERA",  # eradicate
+    # FAST FastAPI
     "YTT",  # flake8-2020
+    "ANN",  # flake8-annotations
+    "ASYNC",  # flake8-async
     "S",  # flake8-bandit
     "BLE",  # flake8-blind-except
+    # FBT flake8-boolean-trap
     "B",  # flake8-bugbear
-    "A001",  # flake8-builtins
+    "A",  # flake8-builtins
+    # COM flake8-commas
     "C4",  # flake8-comprehensions
+    # CPY flake8-copyright
     "DTZ",  # flake8-datetimez
     "T10",  # flake8-debugger
+    # DJ flake8-django
+    # EM flake8-errmsg
     "EXE",  # flake8-executable
+    # FIX flake8-fixme
+    "FA",  # flake8-future-annotations
+    # INT flake8-gettext
     "ISC",  # flake8-implicit-str-concat
+    "ICN",  # flake8-import-conventions
+    "LOG",  # flake8-logging
     "G",  # flake8-logging-format
     "INP",  # flake8-no-pep420
     "PIE",  # flake8-pie
     "T20",  # flake8-print
+    # PYI flake8-pyi
     "PT",  # flake8-pytest-style
-    "RET501", "RET502", "RET503",  # flake8-return
+    # Q flake8-quotes
+    "RSE",  # flake8-raise
+    "RET",  # flake8-return
+    "SLF",  # flake8-self
     "SIM",  # flake8-simplify
+    "SLOT",  # flake8-slots
+    "TID",  # flake8-tidy-imports
+    # TD flake8-todos
+    "TC",  # flake8-type-checking
+    "ARG",  # flake8-unused-arguments
     "PTH",  # flake8-use-pathlib
+    "FLY",  # flynt
+    "I",  # isort
+    # C90 mccabe
+    # NPY NumPy-specific rules
+    # PD pandas-vet
+    "N",  # pep8-naming
+    "PERF",  # Perflint
+    "E", "W",  # pycodestyle
+    # DOC pydoclint
+    # D pydocstyle
+    "F",  # Pyflakes
     "PGH",  # pygrep-hooks
-    "PLC", "PLE",  # Pylint
-    "RUF",  # Ruff-specific
+    "PL",  # Pylint
+    "UP",  # pyupgrade
+    "FURB",  # refurb
+    "RUF",  # Ruff-specific rules
+    # TRY tryceratops
 ]
 
-[tool.ruff.per-file-ignores]
-"tests/**/*" = ["PLR2004", "S101"]
+ignore = [
+    "RSE102",  # unnecessary-paren-on-raise-exception
+]
 
-[tool.ruff.isort]
+[tool.ruff.lint.per-file-ignores]
+"bech32m/codecs.py" = [
+    # Public exception name and protocol constants.
+    "N818",  # exception-class-without-error-suffix
+    "PLR2004",  # magic-value-comparison
+]
+"tests/**/*" = [
+    "S101",  # assert
+]
+
+[tool.ruff.lint.isort]
 known-first-party = ["bech32m"]
 
-[tool.ruff.flake8-pytest-style]
+[tool.ruff.lint.flake8-pytest-style]
 fixture-parentheses = false
 parametrize-names-type = "csv"
 
-[tool.mypy]
-python_version = "3.9"
-check_untyped_defs = true
-disallow_any_generics = true
-disallow_untyped_defs = true
-strict_equality = true
-warn_redundant_casts = true
-warn_unused_ignores = true
 
-[tool.pytest.ini_options]
+[tool.ty.rules]
+# All available rules:
+#   ty explain rule --output-format=json | jaq '.[].name'
+all = "error"
+
+
+[tool.pytest]
 addopts = ["--strict-config", "--strict-markers"]
 testpaths = ["tests"]
 filterwarnings = [
@@ -125,8 +167,7 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-exclude_lines = [
-    "no cov",
+exclude_also = [
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
 ]
